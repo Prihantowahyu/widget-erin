@@ -23,7 +23,9 @@ class HaidActivity : Activity() {
             "Qadha puasa +1",
             "Sudah qadha 1 hari",
             "Hapus catatan terakhir",
-            "Panduan SADARI"
+            "Panduan SADARI",
+            "Catat keluhan hari ini",
+            "Riwayat keluhan"
         )
         AlertDialog.Builder(this)
             .setTitle(teksHaid(pref, LocalDate.now()))
@@ -42,9 +44,46 @@ class HaidActivity : Activity() {
                         tutup("Alhamdulillah")
                     }
                     4 -> { batalkanCatatanHaid(pref); tutup("Catatan terakhir dihapus") }
-                    else -> panduanSadari()
+                    5 -> panduanSadari()
+                    6 -> catatKeluhan()
+                    else -> lihatKeluhan()
                 }
             }
+            .setOnCancelListener { finish() }
+            .show()
+    }
+
+    private fun catatKeluhan() {
+        val pref = getSharedPreferences("w", 0)
+        val hariIni = LocalDate.now()
+        val lama = bacaKeluhan(pref)[hariIni].orEmpty()
+        val dipilih = BooleanArray(DAFTAR_KELUHAN.size) { DAFTAR_KELUHAN[it] in lama }
+        AlertDialog.Builder(this)
+            .setTitle("Keluhan hari ini")
+            .setMultiChoiceItems(DAFTAR_KELUHAN, dipilih) { _, i, cek -> dipilih[i] = cek }
+            .setPositiveButton("Simpan") { _, _ ->
+                val pilihan = DAFTAR_KELUHAN.filterIndexed { i, _ -> dipilih[i] }
+                simpanKeluhan(pref, hariIni, pilihan)
+                // Keluhan berat: sarankan periksa
+                if (DAFTAR_KELUHAN[1] in pilihan || DAFTAR_KELUHAN[7] in pilihan) {
+                    AlertDialog.Builder(this)
+                        .setTitle("Sebaiknya periksa")
+                        .setMessage("Nyeri sampai sulit beraktivitas atau darah sangat banyak perlu diperiksakan ke bidan atau dokter. Bila sampai pingsan, sangat lemas, atau harus ganti pembalut tiap jam, segera ke IGD.")
+                        .setPositiveButton("Mengerti") { _, _ -> finish() }
+                        .setOnCancelListener { finish() }
+                        .show()
+                } else tutup("Keluhan tersimpan")
+            }
+            .setNegativeButton("Batal") { _, _ -> finish() }
+            .setOnCancelListener { finish() }
+            .show()
+    }
+
+    private fun lihatKeluhan() {
+        AlertDialog.Builder(this)
+            .setTitle("Riwayat keluhan")
+            .setMessage(riwayatKeluhan(getSharedPreferences("w", 0)))
+            .setPositiveButton("Tutup") { _, _ -> finish() }
             .setOnCancelListener { finish() }
             .show()
     }

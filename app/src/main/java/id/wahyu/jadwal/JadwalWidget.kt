@@ -515,6 +515,13 @@ class JadwalWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.pesan_istri, "💌 $pesan")
             v.setViewVisibility(R.id.pesan_istri, if (pesan.isEmpty()) View.GONE else View.VISIBLE)
             v.setTextViewText(R.id.haid, teksHaid(pref, today))
+            v.setOnClickPendingIntent(
+                R.id.doa_keluarga,
+                PendingIntent.getActivity(
+                    context, 83, Intent(context, DoaKeluargaActivity::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
             val gelas = if (pref.getString("air_tgl", "") == today.toString()) pref.getInt("air_n", 0) else 0
             v.setTextViewText(R.id.air, "💧 Minum air: $gelas gelas  (ketuk +1)")
             v.setOnClickPendingIntent(R.id.air, aksi(44, Intent(context, JadwalWidget::class.java).setAction("air")))

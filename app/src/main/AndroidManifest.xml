@@ -37,6 +37,7 @@
     <activity android:name=".KonfirmasiTasbihActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
     <activity android:name=".DoaActivity" android:exported="false"/>
     <activity android:name=".OlahragaActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <activity android:name=".DoaKeluargaActivity" android:exported="false" android:label="Doa Keluarga"/>
     <activity android:name=".HaidActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
     <activity android:name=".KutipanActivity" android:exported="false"/>
     <activity android:name=".PilihLiveActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
