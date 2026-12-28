@@ -483,6 +483,49 @@ class MainActivity : Activity() {
                     setOnClickListener { startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("*/*"), REQ_TUGAS) }
                 }
             ))
+            fun labelVideo() = "Cek video tiap: ${intervalVideo(pref)} menit"
+            val tvVideo = TextView(this@MainActivity).apply {
+                text = daftarVideo(pref)
+                textSize = 13f
+                setTextColor(0xFFDCEBFF.toInt())
+            }
+            val btnIntervalVideo = Button(this@MainActivity).apply {
+                text = labelVideo()
+                setOnClickListener {
+                    val i = (PILIHAN_INTERVAL_VIDEO.indexOf(intervalVideo(pref)) + 1) % PILIHAN_INTERVAL_VIDEO.size
+                    pref.edit().putInt("video_interval", PILIHAN_INTERVAL_VIDEO[i]).apply()
+                    text = labelVideo()
+                    VideoJob.pasang(this@MainActivity, paksaUlang = true)
+                }
+            }
+            val btnUbahVideo = Button(this@MainActivity).apply {
+                text = "Tambah / hapus channel"
+                setOnClickListener {
+                    val kolom = EditText(this@MainActivity).apply {
+                        hint = "Satu tautan channel per baris"
+                        setText(channelVideo(pref).joinToString("\n") { "https://www.youtube.com/@$it" })
+                    }
+                    android.app.AlertDialog.Builder(this@MainActivity)
+                        .setTitle("Channel video")
+                        .setView(kolom)
+                        .setPositiveButton("Simpan") { _, _ ->
+                            pref.edit().putString("video_channel", rapikanChannel(kolom.text.toString()).joinToString("\n")).apply()
+                            tvVideo.text = daftarVideo(pref)
+                            VideoJob.sekarang(this@MainActivity)
+                            segarkanWidget(this@MainActivity)
+                        }
+                        .setNegativeButton("Batal", null)
+                        .show()
+                }
+            }
+            val btnCekVideo = Button(this@MainActivity).apply {
+                text = "Cek sekarang"
+                setOnClickListener {
+                    VideoJob.sekarang(this@MainActivity)
+                    postDelayed({ tvVideo.text = daftarVideo(pref) }, 15000)
+                }
+            }
+            addView(buatKartu("VIDEO TERBARU", tvVideo, btnUbahVideo, btnIntervalVideo, btnCekVideo))
             addView(buatKartu("GERAK RINGAN", cbOlahraga, cbIngatOlahraga, btnJam, btnSimpanOlahraga))
             addView(buatKartu("MODE ISTRI", etPesanIstri, etTelpSuami, btnSiapkanIstri, cbIstri, btnSimpanIstri))
             addView(buatKartu(
