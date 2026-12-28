@@ -59,7 +59,7 @@ fun daftarChannelAktif(context: Context): List<ChannelLive> {
     return bacaChannelLive(raw).ifEmpty { DAFTAR_CHANNEL_LIVE }
 }
 
-private fun ambilHtmlRingkas(alamat: String): Pair<Int, String> {
+fun ambilHtmlRingkas(alamat: String): Pair<Int, String> {
     val c = URL(alamat).openConnection() as HttpURLConnection
     c.instanceFollowRedirects = true
     c.connectTimeout = 10000

@@ -48,6 +48,7 @@
 </LinearLayout>
 <TextView android:id="@+id/imsak" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3.6dp" android:shadowColor="#CC000000" android:shadowRadius="3" android:shadowDy="1" android:textSize="11.7sp" android:textColor="#AFC6E8" android:gravity="center"/>
 </LinearLayout>
+<TextView android:id="@+id/video" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4.5dp" android:paddingHorizontal="10.8dp" android:paddingVertical="4.5dp" android:gravity="center" android:background="@drawable/gold" android:textSize="11.7sp" android:textColor="#FFFFFF" android:maxLines="2" android:ellipsize="end" android:visibility="gone"/>
 <LinearLayout android:id="@+id/box_istri" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="4.5dp" android:visibility="gone">
 <TextView android:id="@+id/pesan_istri" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="10.8dp" android:paddingVertical="5.4dp" android:gravity="center" android:background="@drawable/gold" android:textSize="14.4sp" android:textColor="#FFFFFF"/>
 <TextView android:id="@+id/haid" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3.6dp" android:paddingHorizontal="10.8dp" android:paddingVertical="5.4dp" android:gravity="center" android:background="@drawable/red" android:textSize="13.5sp" android:textColor="#FFFFFF"/>

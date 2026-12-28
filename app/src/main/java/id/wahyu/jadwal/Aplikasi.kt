@@ -6,6 +6,7 @@ import android.app.Application
 class Aplikasi : Application() {
     override fun onCreate() {
         super.onCreate()
+        runCatching { VideoJob.pasang(this) }
         val pref = getSharedPreferences("w", 0)
         if (pref.contains("mode_istri")) return
         val baru = pref.all.isEmpty()

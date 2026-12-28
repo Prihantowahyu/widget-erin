@@ -97,6 +97,7 @@ class JadwalWidget : AppWidgetProvider() {
                 segarkanWidget(context)
             }
             "refresh_manual" -> {
+                runCatching { VideoJob.sekarang(context) }
                 segarkanWidget(context)
                 val appCtx = context.applicationContext
                 val pending = goAsync()
@@ -471,6 +472,18 @@ class JadwalWidget : AppWidgetProvider() {
         }
         // Mode Istri: sembunyikan bagian kampus, tampilkan pesan, catatan haid, dan tombol telepon
         val istri = pref.getBoolean("mode_istri", false)
+        val video = videoTerbaru(pref)
+        v.setViewVisibility(R.id.video, if (video == null) View.GONE else View.VISIBLE)
+        if (video != null) {
+            v.setTextViewText(R.id.video, "${if (video.baru()) "🔴 BARU" else "▶"} ${video.channel}\n${video.judul}")
+            v.setOnClickPendingIntent(
+                R.id.video,
+                PendingIntent.getActivity(
+                    context, 85, Intent(Intent.ACTION_VIEW, android.net.Uri.parse(video.url)),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
+        }
         v.setViewVisibility(R.id.box_istri, if (istri) View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.baris_profil, if (istri) View.GONE else View.VISIBLE)
         v.setViewVisibility(R.id.baris_sistem, if (istri) View.GONE else View.VISIBLE)
