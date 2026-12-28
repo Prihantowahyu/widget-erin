@@ -1,0 +1,47 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Catatan: USE_EXACT_ALARM cocok untuk APK pribadi/sideload; dibatasi kebijakan Google Play Store -->
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <application android:name=".Aplikasi" android:label="Thalabul Ilmi" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher">
+    <activity android:name=".MainActivity" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+    <receiver android:name=".JadwalWidget" android:exported="true">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
+    </receiver>
+    <receiver android:name=".MiniWidget" android:exported="true" android:label="Jadwal Ringkas">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_mini_info"/>
+    </receiver>
+    <receiver android:name=".SunnahWidget" android:exported="false"/>
+    <receiver android:name=".PengingatReceiver" android:exported="false"/>
+    <receiver android:name=".BootReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED"/>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+      </intent-filter>
+    </receiver>
+    <activity android:name=".SalinActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <activity android:name=".SelesaiTugasActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <activity android:name=".KonfirmasiTasbihActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <activity android:name=".DoaActivity" android:exported="false"/>
+    <activity android:name=".OlahragaActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <activity android:name=".HaidActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <activity android:name=".KutipanActivity" android:exported="false"/>
+    <activity android:name=".PilihLiveActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <service android:name=".UnduhJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>
+    <service android:name=".LiveJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>
+    <provider android:name=".ApkProvider" android:authorities="id.wahyu.jadwal.apkprovider" android:exported="false" android:grantUriPermissions="true"/>
+  </application>
+</manifest>

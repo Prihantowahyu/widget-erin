@@ -1,0 +1,38 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mini_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="@drawable/bg1">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+    <TextClock android:id="@+id/mini_clock"
+        android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="wrap_content"
+        android:shadowColor="#CC000000" android:shadowRadius="3" android:shadowDy="1"
+        android:textSize="40sp" android:fontFamily="sans-serif-light"
+        android:textColor="#FFFFFF" android:format24Hour="HH:mm" android:format12Hour="HH:mm"/>
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end">
+      <Chronometer android:id="@+id/mini_hitung"
+          android:layout_width="wrap_content" android:layout_height="wrap_content"
+          android:shadowColor="#CC000000" android:shadowRadius="3" android:shadowDy="1"
+          android:textSize="18sp" android:textStyle="bold" android:textColor="#FCD34D"/>
+      <TextView android:id="@+id/mini_tgl"
+          android:layout_width="wrap_content" android:layout_height="wrap_content"
+          android:shadowColor="#CC000000" android:shadowRadius="3" android:shadowDy="1"
+          android:textSize="13sp" android:textColor="#5EEAD4"/>
+    </LinearLayout>
+    <TextView android:id="@+id/mini_set"
+        android:layout_width="32dp" android:layout_height="32dp"
+        android:layout_marginStart="8dp" android:gravity="center"
+        android:text="⚙" android:textSize="17sp" android:textColor="#DCEBFF"
+        android:background="@drawable/blue"/>
+  </LinearLayout>
+  <TextView android:id="@+id/mini_jadwal"
+      android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:paddingHorizontal="10dp" android:paddingVertical="7dp"
+      android:background="@drawable/blue"
+      android:shadowColor="#CC000000" android:shadowRadius="3" android:shadowDy="1"
+      android:textSize="14sp" android:textColor="#FFFFFF" android:maxLines="2"/>
+</LinearLayout>
