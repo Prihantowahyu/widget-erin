@@ -498,6 +498,11 @@ class JadwalWidget : AppWidgetProvider() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
             )
+            v.setTextViewText(R.id.semangat, "🌸 ${saranHariIni(pref, today)}\nKetuk: 3 hal untuk disyukuri")
+            v.setOnClickPendingIntent(
+                R.id.semangat,
+                PendingIntent.getActivity(context, 86, Intent(context, SemangatActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            )
             val pesan = pref.getString("pesan_istri", "").orEmpty().trim()
             v.setTextViewText(R.id.pesan_istri, "💌 $pesan")
             v.setViewVisibility(R.id.pesan_istri, if (pesan.isEmpty()) View.GONE else View.VISIBLE)
@@ -522,12 +527,12 @@ class JadwalWidget : AppWidgetProvider() {
             val nomor = pref.getString("telp_suami", "").orEmpty().trim()
             v.setViewVisibility(R.id.btn_suami, if (nomor.isEmpty()) View.GONE else View.VISIBLE)
             if (nomor.isNotEmpty()) {
-                // ACTION_DIAL: membuka layar telepon tanpa perlu izin panggilan
+                // Buka chat WhatsApp; awalan 0 diganti kode negara 62
                 v.setOnClickPendingIntent(
                     R.id.btn_suami,
                     PendingIntent.getActivity(
                         context, 81,
-                        Intent(Intent.ACTION_DIAL, android.net.Uri.fromParts("tel", nomor, null))
+                        Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://wa.me/" + nomor.filter { it.isDigit() }.replaceFirst(Regex("^0"), "62")))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )

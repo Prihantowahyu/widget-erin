@@ -525,6 +525,20 @@ class MainActivity : Activity() {
                     postDelayed({ tvVideo.text = daftarVideo(pref) }, 15000)
                 }
             }
+            val kolomNama = listOf("nama_suami" to "Nama panggilan suami", "nama_istri" to "Nama panggilan istri", "nama_anak" to "Panggilan anak, pisahkan dengan koma").map { (kunci, petunjuk) ->
+                kunci to gayaEdit(EditText(this@MainActivity).apply { hint = petunjuk; setText(pref.getString(kunci, "")) })
+            }
+            val btnNama = Button(this@MainActivity).apply {
+                text = "Simpan nama keluarga"
+                setOnClickListener {
+                    val e = pref.edit()
+                    kolomNama.forEach { (kunci, kolom) -> e.putString(kunci, kolom.text.toString().trim()) }
+                    e.apply()
+                    segarkanWidget(this@MainActivity)
+                    Toast.makeText(this@MainActivity, "Tersimpan", Toast.LENGTH_SHORT).show()
+                }
+            }
+            addView(buatKartu("NAMA KELUARGA", *(kolomNama.map { it.second } + btnNama).toTypedArray()))
             addView(buatKartu("VIDEO TERBARU", tvVideo, btnUbahVideo, btnIntervalVideo, btnCekVideo))
             addView(buatKartu("GERAK RINGAN", cbOlahraga, cbIngatOlahraga, btnJam, btnSimpanOlahraga))
             addView(buatKartu("MODE ISTRI", etPesanIstri, etTelpSuami, btnSiapkanIstri, cbIstri, btnSimpanIstri))

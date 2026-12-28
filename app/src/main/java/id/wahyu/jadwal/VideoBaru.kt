@@ -64,6 +64,7 @@ private fun cekVideo(context: Context) {
 class VideoJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         thread {
+            runCatching { notifPagi(this) }
             cekVideo(this)
             segarkanWidget(this)
             jobFinished(params, false)
