@@ -99,6 +99,7 @@ class RelaksasiActivity : Activity() {
             setBackgroundColor(latar)
             addView(root)
         })
+        if (intent.getBooleanExtra("napas", false) && savedInstanceState == null) mulai()
     }
 
     private fun mulai() {

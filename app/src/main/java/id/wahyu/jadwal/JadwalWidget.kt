@@ -92,40 +92,6 @@ class JadwalWidget : AppWidgetProvider() {
                 data.edit().putBoolean("telp_tampil", !data.getBoolean("telp_tampil", false)).apply()
                 segarkanWidget(context)
             }
-            "toggle_awake" -> {
-                if (!Settings.System.canWrite(context)) {
-                    Toast.makeText(context, "Izinkan 'Ubah setelan sistem' untuk Layar Nyala Terus", Toast.LENGTH_LONG).show()
-                    val i = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, android.net.Uri.parse("package:${context.packageName}"))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    runCatching { context.startActivity(i) }
-                    return
-                }
-                val aktifLama = data.getBoolean("awake_on", false)
-                if (!aktifLama) {
-                    val orig = runCatching {
-                        Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT)
-                    }.getOrDefault(60000)
-                    val simpanOrig = if (orig in 5000..3600000) orig else 60000
-                    runCatching {
-                        Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, Int.MAX_VALUE)
-                    }.onSuccess {
-                        data.edit().putBoolean("awake_on", true).putInt("orig_screen_timeout", simpanOrig).apply()
-                        Toast.makeText(context, "Layar nyala terus: AKTIF", Toast.LENGTH_SHORT).show()
-                    }.onFailure {
-                        Toast.makeText(context, "Gagal mengubah setelan layar", Toast.LENGTH_SHORT).show()
-                    }
-                } else {
-                    val orig = data.getInt("orig_screen_timeout", 60000)
-                    runCatching {
-                        Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, orig)
-                    }
-                    data.edit().putBoolean("awake_on", false).remove("orig_screen_timeout").apply()
-                    val dtk = orig / 1000
-                    val label = if (dtk >= 60) "${dtk / 60} menit" else "$dtk detik"
-                    Toast.makeText(context, "Layar kembali ke setelan semula ($label)", Toast.LENGTH_SHORT).show()
-                }
-                segarkanWidget(context)
-            }
             "tab0", "tab1", "tab2" -> {
                 data.edit().putInt("tab", intent.action!!.last().digitToInt()).apply()
                 segarkanWidget(context)
@@ -299,6 +265,7 @@ class JadwalWidget : AppWidgetProvider() {
                 "<font color='#5EEAD4'><b>▶ $teks</b></font> <font color='#FCD34D'>(sisa $labelSisa)</font>"
             } else "• $teks"
         }
+        v.setViewVisibility(R.id.box_jadwal, if (tampilList.isEmpty() && pref.getBoolean("mode_istri", false)) View.GONE else View.VISIBLE)
         v.setTextViewText(
             R.id.jadwal,
             Html.fromHtml(
@@ -428,7 +395,7 @@ class JadwalWidget : AppWidgetProvider() {
             context, kode, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         v.setOnClickPendingIntent(R.id.profil, aksi(1, Intent(context, JadwalWidget::class.java).setAction("profil")))
-        v.setOnClickPendingIntent(R.id.btn_awake, aksi(43, Intent(context, JadwalWidget::class.java).setAction("toggle_awake")))
+        v.setOnClickPendingIntent(R.id.btn_awake, PendingIntent.getActivity(context, 43, Intent(context, AwakeActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         v.setOnClickPendingIntent(R.id.btn_refresh, aksi(42, Intent(context, JadwalWidget::class.java).setAction("refresh_manual")))
         v.setOnClickPendingIntent(R.id.btn_telp, aksi(13, Intent(context, JadwalWidget::class.java).setAction("toggle_telp")))
         v.setOnClickPendingIntent(R.id.btn_key, aksi(12, Intent(context, JadwalWidget::class.java).setAction("toggle_key")))
@@ -511,6 +478,13 @@ class JadwalWidget : AppWidgetProvider() {
             v.setViewVisibility(R.id.kotak, View.GONE)
             v.setViewVisibility(R.id.k3, View.GONE)
             v.setViewVisibility(R.id.box_live, View.GONE)
+            v.setOnClickPendingIntent(
+                R.id.relaks,
+                PendingIntent.getActivity(
+                    context, 84, Intent(context, RelaksasiActivity::class.java).putExtra("napas", true),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
             val pesan = pref.getString("pesan_istri", "").orEmpty().trim()
             v.setTextViewText(R.id.pesan_istri, "💌 $pesan")
             v.setViewVisibility(R.id.pesan_istri, if (pesan.isEmpty()) View.GONE else View.VISIBLE)
@@ -550,6 +524,7 @@ class JadwalWidget : AppWidgetProvider() {
                 R.id.catatan,
                 Html.fromHtml(warnaTema("<font color='#FCA5A5'><b>CATATAN</b></font><br>${if (aktif.isBlank()) "Tidak ada catatan" else noteHtml}"), Html.FROM_HTML_MODE_LEGACY)
             )
+            v.setViewVisibility(R.id.box_catatan, if (aktif.isBlank()) View.GONE else View.VISIBLE)
             if (sedangHaid(pref) && bannerText != null && hariBesarIslam(today, koreksi) == null) {
                 v.setTextViewText(R.id.banner, "Perbanyak dzikir, shalawat, dan doa")
             }

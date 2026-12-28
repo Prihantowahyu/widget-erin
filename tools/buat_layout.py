@@ -34,7 +34,7 @@ tema_pink = warnai(SUMBER)
 for nama in LATAR:
     tema_pink = re.sub(rf'@drawable/{nama}"', f'@drawable/{nama}_p"', tema_pink)
 
-for persen in (100, 110, 120, 130, 140):
+for persen in (70, 80, 90, 100, 110, 120, 130, 140):
     if persen != 100:
-        (LAYOUT / f"widget_s{persen}.xml").write_text(skala(SUMBER, persen), encoding="utf-8")
-    (LAYOUT / f"widget_p{persen}.xml").write_text(skala(tema_pink, persen), encoding="utf-8")
+        (LAYOUT / f"widget_s{persen:03d}.xml").write_text(skala(SUMBER, persen), encoding="utf-8")
+    (LAYOUT / f"widget_p{persen:03d}.xml").write_text(skala(tema_pink, persen), encoding="utf-8")
