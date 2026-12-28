@@ -543,6 +543,9 @@ class JadwalWidget : AppWidgetProvider() {
                 R.id.catatan,
                 Html.fromHtml(warnaTema("<font color='#FCA5A5'><b>CATATAN</b></font><br>${if (aktif.isBlank()) "Tidak ada catatan" else noteHtml}"), Html.FROM_HTML_MODE_LEGACY)
             )
+            if (sedangHaid(pref) && bannerText != null && hariBesarIslam(today, koreksi) == null) {
+                v.setTextViewText(R.id.banner, "Perbanyak dzikir, shalawat, dan doa")
+            }
             if (sedangHaid(pref)) v.setTextViewText(R.id.puasa, "Sedang haid: puasa dijeda, perbanyak dzikir dan doa")
         }
         val olahraga = pref.getBoolean("olahraga_aktif", false)
