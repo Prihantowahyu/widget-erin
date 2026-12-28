@@ -139,4 +139,9 @@ class RelaksasiActivity : Activity() {
         super.onPause()
         if (berjalan) berhenti("Dijeda. Mulai lagi kalau sudah siap.")
     }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
+    }
 }

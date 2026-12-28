@@ -177,9 +177,9 @@ fun labelPuasaSunnah(tanggal: LocalDate, koreksi: Long): String? {
     }
 }
 
-private val BACKUP_STRING_KEYS = arrayOf("note", "jadwal", "jadwal_harian", "kutipan", "pengajian", "kutipan_filter", "sapa_nama", "live_channels", "NIM", "KEY", "PRODI", "TELP", "kota_nama", "kota_id", "pesan_istri", "telp_suami", "haid_riwayat", "haid_selesai", "olahraga_riwayat", "haid_keluhan")
-private val BACKUP_INT_KEYS = arrayOf("bg", "hijri", "tasbih_mode", "kutipan_interval", "live_interval", "skala", "qadha", "olahraga_menit")
-private val BACKUP_BOOL_KEYS = arrayOf("ingat_sholat", "ingat_jadwal", "ingat_deadline", "mode_malam", "key_tampil", "kutipan_tampil", "live_aktif", "mode_ringkas", "mode_istri", "olahraga_aktif", "ingat_olahraga", "ingat_haid")
+private val BACKUP_STRING_KEYS = arrayOf("note", "jadwal", "jadwal_harian", "kutipan", "pengajian", "kutipan_filter", "sapa_nama", "live_channels", "NIM", "KEY", "PRODI", "TELP", "kota_nama", "kota_id", "pesan_istri", "telp_suami", "haid_riwayat", "haid_selesai", "olahraga_riwayat", "haid_keluhan", "nama_suami", "nama_istri", "nama_anak", "video_channel", "github_repo")
+private val BACKUP_INT_KEYS = arrayOf("bg", "hijri", "tasbih_mode", "kutipan_interval", "live_interval", "skala", "qadha", "olahraga_menit", "video_interval")
+private val BACKUP_BOOL_KEYS = arrayOf("ingat_sholat", "ingat_jadwal", "ingat_deadline", "mode_malam", "key_tampil", "kutipan_tampil", "live_aktif", "mode_ringkas", "mode_istri", "olahraga_aktif", "ingat_olahraga", "ingat_haid", "auto_cek_update")
 
 fun buatBackupJson(pref: SharedPreferences): String {
     val o = JSONObject()

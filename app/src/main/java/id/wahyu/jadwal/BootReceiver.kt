@@ -37,6 +37,7 @@ class BootReceiver : BroadcastReceiver() {
             PengingatReceiver.jadwalkan(context)
             runCatching { UnduhJob.pasang(context) }
             runCatching { LiveJob.pasang(context) }
+            runCatching { VideoJob.pasang(context) }
         }
     }
 }

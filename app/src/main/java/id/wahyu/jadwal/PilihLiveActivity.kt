@@ -12,7 +12,7 @@ class PilihLiveActivity : Activity() {
         super.onCreate(savedInstanceState)
         val raw = getSharedPreferences("w", 0).getString("yt_live", "").orEmpty().trim()
         val list = raw.lines().mapNotNull { b ->
-            val p = b.split("|")
+            val p = b.split("|", limit = 2)
             if (p.size >= 2 && p[0].isNotBlank() && p[1].isNotBlank()) p[0] to p[1] else null
         }
         if (list.isEmpty()) {

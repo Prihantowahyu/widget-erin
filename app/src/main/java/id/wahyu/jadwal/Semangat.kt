@@ -7,6 +7,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.os.Build
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -114,6 +116,9 @@ fun notifPagi(context: Context) {
     val pref = context.getSharedPreferences("w", 0)
     val hari = LocalDate.now().toString()
     if (!pref.getBoolean("mode_istri", false) || LocalTime.now().hour !in 5..9 || pref.getString("saran_notif", "") == hari) return
+    val izin = Build.VERSION.SDK_INT < 33 ||
+        context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    if (!izin) return
     val nm = context.getSystemService(NotificationManager::class.java)
     nm.createNotificationChannel(NotificationChannel("saran_pagi", "Saran Pagi", NotificationManager.IMPORTANCE_DEFAULT))
     val buka = PendingIntent.getActivity(context, 86, Intent(context, SemangatActivity::class.java), PendingIntent.FLAG_IMMUTABLE)

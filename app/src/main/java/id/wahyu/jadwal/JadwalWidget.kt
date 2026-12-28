@@ -193,7 +193,7 @@ class JadwalWidget : AppWidgetProvider() {
 
         val liveRaw = pref.getString("yt_live", "").orEmpty().trim()
         val liveList = liveRaw.lines().mapNotNull { b ->
-            val p = b.split("|")
+            val p = b.split("|", limit = 2)
             if (p.size >= 2 && p[0].isNotBlank() && p[1].isNotBlank()) p[0] to p[1] else null
         }
         if (liveList.isNotEmpty()) {
@@ -525,14 +525,15 @@ class JadwalWidget : AppWidgetProvider() {
                 )
             )
             val nomor = pref.getString("telp_suami", "").orEmpty().trim()
-            v.setViewVisibility(R.id.btn_suami, if (nomor.isEmpty()) View.GONE else View.VISIBLE)
-            if (nomor.isNotEmpty()) {
+            val wa = nomor.filter { it.isDigit() }.replaceFirst(Regex("^0"), "62")
+            v.setViewVisibility(R.id.btn_suami, if (wa.isEmpty()) View.GONE else View.VISIBLE)
+            if (wa.isNotEmpty()) {
                 // Buka chat WhatsApp; awalan 0 diganti kode negara 62
                 v.setOnClickPendingIntent(
                     R.id.btn_suami,
                     PendingIntent.getActivity(
                         context, 81,
-                        Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://wa.me/" + nomor.filter { it.isDigit() }.replaceFirst(Regex("^0"), "62")))
+                        Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://wa.me/$wa"))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )

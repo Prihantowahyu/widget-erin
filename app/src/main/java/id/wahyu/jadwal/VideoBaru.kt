@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.SharedPreferences
 import android.text.Html
+import java.time.Instant
 import java.time.OffsetDateTime
 import kotlin.concurrent.thread
 
@@ -38,7 +39,7 @@ data class Video(val terbit: String, val id: String, val judul: String, val chan
 fun videoTerbaru(pref: SharedPreferences): Video? = channelVideo(pref).mapNotNull { h ->
     pref.getString("video_$h", null)?.split("\t", limit = 4)?.takeIf { it.size == 4 }
         ?.let { Video(it[0], it[1], it[2], it[3]) }
-}.maxByOrNull { it.terbit }
+}.maxByOrNull { runCatching { OffsetDateTime.parse(it.terbit).toInstant() }.getOrDefault(Instant.EPOCH) }
 
 // Ambil video terbaru tiap channel lewat feed RSS YouTube. Gagal = simpanan lama dipertahankan
 private fun cekVideo(context: Context) {
@@ -81,7 +82,7 @@ class VideoJob : JobService() {
         // Berkala sesuai pilihan di aplikasi
         fun pasang(context: Context, paksaUlang: Boolean = false) {
             val s = context.getSystemService(JobScheduler::class.java)
-            val menit = intervalVideo(context.getSharedPreferences("w", 0))
+            val menit = intervalVideo(context.getSharedPreferences("w", 0)).coerceAtLeast(15)
             if (paksaUlang || s.getPendingJob(3) == null) s.schedule(info(context, 3).setPeriodic(menit * 60 * 1000L).build())
         }
 

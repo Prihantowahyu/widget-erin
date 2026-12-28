@@ -53,6 +53,13 @@ class MainActivity : Activity() {
     private lateinit var cbTampilKutipan: CheckBox
     private lateinit var cbRingkas: CheckBox
     private lateinit var cbLiveAktif: CheckBox
+    private lateinit var cbIstri: CheckBox
+    private lateinit var etPesanIstri: EditText
+    private lateinit var etTelpSuami: EditText
+    private lateinit var cbOlahraga: CheckBox
+    private lateinit var cbIngatOlahraga: CheckBox
+    private lateinit var kolomNama: List<Pair<String, EditText>>
+    private var olahragaMenit = 6 * 60
     private var liveInterval = 15
 
     private fun buatKartu(judul: String, vararg views: View): LinearLayout {
@@ -150,16 +157,16 @@ class MainActivity : Activity() {
             segarkanWidget(this)
         }
 
-        val etPesanIstri = gayaEdit(EditText(this).apply {
+        etPesanIstri = gayaEdit(EditText(this).apply {
             hint = "Pesan untuk istri (opsional)"
             setText(pref.getString("pesan_istri", ""))
         })
-        val etTelpSuami = gayaEdit(EditText(this).apply {
+        etTelpSuami = gayaEdit(EditText(this).apply {
             hint = "Nomor telepon suami"
             inputType = InputType.TYPE_CLASS_PHONE
             setText(pref.getString("telp_suami", ""))
         })
-        val cbIstri = gayaCb(CheckBox(this).apply {
+        cbIstri = gayaCb(CheckBox(this).apply {
             text = "Mode Istri (haid, pesan, telepon suami)"
             isChecked = pref.getBoolean("mode_istri", false)
         })
@@ -175,21 +182,23 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Mode Istri disimpan", Toast.LENGTH_SHORT).show()
         }
 
-        val cbOlahraga = gayaCb(CheckBox(this).apply {
+        cbOlahraga = gayaCb(CheckBox(this).apply {
             text = "Tampilkan Gerak Ringan di widget"
             isChecked = pref.getBoolean("olahraga_aktif", false)
         })
-        val cbIngatOlahraga = gayaCb(CheckBox(this).apply {
+        cbIngatOlahraga = gayaCb(CheckBox(this).apply {
             text = "Pengingat gerak ringan"
             isChecked = pref.getBoolean("ingat_olahraga", false)
             setOnCheckedChangeListener { _, checked -> if (checked) mintaIzinNotif() }
         })
         val opsiJam = intArrayOf(6 * 60, 9 * 60, 16 * 60 + 30, 20 * 60)
         var idxJam = opsiJam.indexOf(pref.getInt("olahraga_menit", 6 * 60)).coerceAtLeast(0)
+        olahragaMenit = opsiJam[idxJam]
         fun teksJam() = "Jam pengingat: %02d.%02d".format(opsiJam[idxJam] / 60, opsiJam[idxJam] % 60)
         val btnJam = Button(this).apply { text = teksJam() }
         btnJam.setOnClickListener {
             idxJam = (idxJam + 1) % opsiJam.size
+            olahragaMenit = opsiJam[idxJam]
             btnJam.text = teksJam()
         }
         val btnSimpanOlahraga = Button(this).apply { text = "Simpan Gerak Ringan" }
@@ -525,7 +534,7 @@ class MainActivity : Activity() {
                     postDelayed({ tvVideo.text = daftarVideo(pref) }, 15000)
                 }
             }
-            val kolomNama = listOf("nama_suami" to "Nama panggilan suami", "nama_istri" to "Nama panggilan istri", "nama_anak" to "Panggilan anak, pisahkan dengan koma").map { (kunci, petunjuk) ->
+            kolomNama = listOf("nama_suami" to "Nama panggilan suami", "nama_istri" to "Nama panggilan istri", "nama_anak" to "Panggilan anak, pisahkan dengan koma").map { (kunci, petunjuk) ->
                 kunci to gayaEdit(EditText(this@MainActivity).apply { hint = petunjuk; setText(pref.getString(kunci, "")) })
             }
             val btnNama = Button(this@MainActivity).apply {
@@ -957,7 +966,16 @@ class MainActivity : Activity() {
             .putBoolean("mode_ringkas", cbRingkas.isChecked)
             .putBoolean("live_aktif", cbLiveAktif.isChecked)
             .putInt("live_interval", liveInterval)
-            .also { e -> kolom.forEach { e.putString(it.hint.toString(), it.text.toString().trim()) } }
+            .putBoolean("mode_istri", cbIstri.isChecked)
+            .putString("pesan_istri", etPesanIstri.text.toString().trim())
+            .putString("telp_suami", etTelpSuami.text.toString().trim())
+            .putBoolean("olahraga_aktif", cbOlahraga.isChecked)
+            .putBoolean("ingat_olahraga", cbIngatOlahraga.isChecked)
+            .putInt("olahraga_menit", olahragaMenit)
+            .also { e ->
+                kolom.forEach { e.putString(it.hint.toString(), it.text.toString().trim()) }
+                kolomNama.forEach { (kunci, field) -> e.putString(kunci, field.text.toString().trim()) }
+            }
             .apply()
 
         val m = AppWidgetManager.getInstance(this)
