@@ -465,6 +465,11 @@ class MainActivity : Activity() {
                 setPadding(0, 4, 0, 22)
             })
 
+            addView(Button(this@MainActivity).apply {
+                text = "Lagi galau? Buka Relaksasi"
+                setOnClickListener { startActivity(Intent(this@MainActivity, RelaksasiActivity::class.java)) }
+            })
+
             addView(buatKartu("PROFIL AKADEMIK", *(listOf(etNamaSapa) + profilViews + barisFoto).toTypedArray()))
             addView(buatKartu(
                 "DEADLINE & CATATAN",
