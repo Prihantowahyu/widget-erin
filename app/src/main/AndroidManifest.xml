@@ -40,7 +40,7 @@
     <activity android:name=".OlahragaActivity" android:exported="false"/>
     <activity android:name=".AwakeActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
     <activity android:name=".DoaKeluargaActivity" android:exported="false" android:label="Doa Keluarga"/>
-    <activity android:name=".HaidActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <activity android:name=".HaidActivity" android:exported="false"/>
     <activity android:name=".KutipanActivity" android:exported="false"/>
     <activity android:name=".PilihLiveActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
     <service android:name=".UnduhJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>

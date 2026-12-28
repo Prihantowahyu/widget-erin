@@ -4,6 +4,10 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.os.Bundle
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Toast
 import java.time.LocalDate
 
@@ -16,40 +20,84 @@ class HaidActivity : Activity() {
 
     private fun tampilkanMenu() {
         val pref = getSharedPreferences("w", 0)
-        val haid = riwayatHaid(pref).isNotEmpty() && pref.getString("haid_selesai", "").isNullOrEmpty()
-        val menu = arrayOf(
-            if (haid) "Sudah suci hari ini" else "Mulai haid hari ini",
-            if (haid) "Perbaiki: suci kemarin" else "Mulai haid di tanggal lain",
-            "Qadha puasa +1",
-            "Sudah qadha 1 hari",
-            "Hapus catatan terakhir",
-            "Panduan SADARI",
-            "Catat keluhan hari ini",
-            "Riwayat keluhan"
-        )
-        AlertDialog.Builder(this)
-            .setTitle(teksHaid(pref, LocalDate.now()))
-            .setItems(menu) { _, pilih ->
-                val hariIni = LocalDate.now()
-                when (pilih) {
-                    0 -> if (haid) catatSuci(hariIni) else if (bolehMulai(hariIni)) { mulaiHaid(pref, hariIni); tutup("Tercatat") }
-                    1 -> if (haid) {
-                        val kemarin = hariIni.minusDays(1)
-                        if (kemarin.isBefore(riwayatHaid(pref).last())) tutup("Tanggal suci sebelum tanggal mulai")
-                        else catatSuci(kemarin)
-                    } else pilihTanggal(hariIni)
-                    2 -> { pref.edit().putInt("qadha", pref.getInt("qadha", 0) + 1).apply(); tutup("Qadha ditambah") }
-                    3 -> {
-                        pref.edit().putInt("qadha", (pref.getInt("qadha", 0) - 1).coerceAtLeast(0)).apply()
-                        tutup("Alhamdulillah")
-                    }
-                    4 -> { batalkanCatatanHaid(pref); tutup("Catatan terakhir dihapus") }
-                    5 -> panduanSadari()
-                    6 -> catatKeluhan()
-                    else -> lihatKeluhan()
-                }
+        val hariIni = LocalDate.now()
+        val haid = sedangHaid(pref)
+        val qadha = pref.getInt("qadha", 0)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(40, 56, 40, 56)
+        }
+        fun tulis(isi: String, ukuran: Float, warna: Int = 0xFFFFFFFF.toInt()) =
+            root.addView(TextView(this).apply {
+                text = isi
+                textSize = ukuran
+                setTextColor(warna)
+                setPadding(0, 12, 0, 12)
+            })
+        fun judul(isi: String) = tulis(isi, 16f, 0xFFF9A8D4.toInt())
+        fun tombol(isi: String, aksi: () -> Unit) = root.addView(Button(this).apply {
+            text = isi
+            isAllCaps = false
+            setOnClickListener { aksi() }
+        })
+
+        tulis("Catatan haid", 24f, 0xFFF9A8D4.toInt())
+        tulis(teksHaid(pref, hariIni), 18f)
+
+        if (haid) {
+            tombol("Saya sudah suci hari ini") { catatSuci(hariIni) }
+            tombol("Saya sudah suci sejak kemarin") {
+                val kemarin = hariIni.minusDays(1)
+                if (kemarin.isBefore(riwayatHaid(pref).last())) tutup("Tanggal suci sebelum tanggal mulai")
+                else catatSuci(kemarin)
             }
-            .setOnCancelListener { finish() }
+        } else {
+            tombol("Haid mulai hari ini") {
+                if (bolehMulai(hariIni)) { mulaiHaid(pref, hariIni); tutup("Tercatat") }
+            }
+            tombol("Haid mulai di tanggal lain") { pilihTanggal(hariIni) }
+        }
+
+        judul("Utang puasa (qadha): $qadha hari")
+        tombol("Sudah bayar 1 hari") {
+            pref.edit().putInt("qadha", (qadha - 1).coerceAtLeast(0)).apply()
+            tutup("Alhamdulillah")
+        }
+        tombol("Tambah 1 hari utang") {
+            pref.edit().putInt("qadha", qadha + 1).apply()
+            tutup("Utang puasa ditambah")
+        }
+
+        judul("Kesehatan")
+        tombol("Catat keluhan hari ini") { catatKeluhan() }
+        tombol("Lihat riwayat keluhan") { lihatKeluhan() }
+        tombol("Panduan SADARI") { panduanSadari() }
+
+        judul("Salah catat?")
+        tombol("Hapus catatan haid terakhir") {
+            yakin("Hapus catatan haid terakhir? Utang puasa tidak ikut berubah.") { batalkanCatatanHaid(pref) }
+        }
+        tombol("Nolkan utang puasa") {
+            yakin("Jadikan utang puasa 0 hari?") { pref.edit().remove("qadha").apply() }
+        }
+        tombol("Reset semua catatan haid") {
+            yakin("Hapus semua riwayat haid, keluhan, dan utang puasa? Tidak bisa dikembalikan.") {
+                pref.edit().remove("haid_riwayat").remove("haid_selesai").remove("haid_keluhan").remove("qadha").apply()
+            }
+        }
+        tombol("Tutup") { finish() }
+
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(0xFF2A0F1F.toInt())
+            addView(root)
+        })
+    }
+
+    private fun yakin(pesan: String, aksi: () -> Unit) {
+        AlertDialog.Builder(this)
+            .setMessage(pesan)
+            .setPositiveButton("Ya") { _, _ -> aksi(); tutup("Sudah dihapus") }
+            .setNegativeButton("Batal", null)
             .show()
     }
 
@@ -69,13 +117,11 @@ class HaidActivity : Activity() {
                     AlertDialog.Builder(this)
                         .setTitle("Sebaiknya periksa")
                         .setMessage("Nyeri sampai sulit beraktivitas atau darah sangat banyak perlu diperiksakan ke bidan atau dokter. Bila sampai pingsan, sangat lemas, atau harus ganti pembalut tiap jam, segera ke IGD.")
-                        .setPositiveButton("Mengerti") { _, _ -> finish() }
-                        .setOnCancelListener { finish() }
+                        .setPositiveButton("Mengerti") { _, _ -> }
                         .show()
                 } else tutup("Keluhan tersimpan")
             }
-            .setNegativeButton("Batal") { _, _ -> finish() }
-            .setOnCancelListener { finish() }
+            .setNegativeButton("Batal") { _, _ -> }
             .show()
     }
 
@@ -83,8 +129,7 @@ class HaidActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle("Riwayat keluhan")
             .setMessage(riwayatKeluhan(getSharedPreferences("w", 0)))
-            .setPositiveButton("Tutup") { _, _ -> finish() }
-            .setOnCancelListener { finish() }
+            .setPositiveButton("Tutup") { _, _ -> }
             .show()
     }
 
@@ -97,8 +142,7 @@ class HaidActivity : Activity() {
                 "3. Ulangi sambil berbaring\n\n" +
                 "Segera periksa ke dokter atau puskesmas bila ada benjolan, kulit berkerut, puting tertarik, atau keluar cairan. " +
                 "SADARI tidak menggantikan pemeriksaan tenaga kesehatan.")
-            .setPositiveButton("Tutup") { _, _ -> finish() }
-            .setOnCancelListener { finish() }
+            .setPositiveButton("Tutup") { _, _ -> }
             .show()
     }
 
@@ -110,7 +154,7 @@ class HaidActivity : Activity() {
     private fun bolehMulai(hariIni: LocalDate): Boolean {
         val awal = tanggalMulaiPalingAwal(getSharedPreferences("w", 0))
         if (awal == null || !hariIni.isBefore(awal)) return true
-        tutup("Sudah ditandai suci hari ini. Kalau salah, pilih Hapus catatan terakhir")
+        tutup("Sudah ditandai suci hari ini. Kalau salah, pakai Hapus catatan haid terakhir")
         return false
     }
 
@@ -126,7 +170,6 @@ class HaidActivity : Activity() {
         tanggalMulaiPalingAwal(pref)?.let {
             d.datePicker.minDate = it.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         }
-        d.setOnCancelListener { finish() }
         d.show()
     }
 
@@ -134,6 +177,6 @@ class HaidActivity : Activity() {
         Toast.makeText(this, pesan, Toast.LENGTH_SHORT).show()
         segarkanWidget(this)
         PengingatReceiver.jadwalkan(this)
-        finish()
+        tampilkanMenu()
     }
 }
