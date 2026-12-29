@@ -158,7 +158,13 @@ class PengingatReceiver : BroadcastReceiver() {
                 }
             }
 
-            val berikut = calon.minByOrNull { it.waktuMillis } ?: return
+            val pertama = calon.minByOrNull { it.waktuMillis } ?: return
+            // Pengingat yang jatuh pada menit yang sama digabung agar tidak ada yang terlewat
+            val serentak = calon.filter { it.waktuMillis == pertama.waktuMillis }
+            val berikut = if (serentak.size == 1) pertama else pertama.copy(
+                judul = "${serentak.size} pengingat",
+                pesan = serentak.joinToString("\n") { "${it.judul}: ${it.pesan}" }
+            )
             val i = Intent(context, PengingatReceiver::class.java)
                 .putExtra("judul", berikut.judul)
                 .putExtra("pesan", berikut.pesan)

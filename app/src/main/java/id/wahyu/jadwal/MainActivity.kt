@@ -605,6 +605,24 @@ class MainActivity : Activity() {
             ))
             addView(buatKartu(
                 "BACKUP, PERFORMA & UPDATE",
+                Button(this@MainActivity).apply {
+                    fun label() = batasHp(pref).let { if (it == 0) "Pengingat batas HP: mati" else "Pengingat batas HP: $it jam" }
+                    text = label()
+                    setOnClickListener {
+                        val i = (PILIHAN_BATAS_HP.indexOf(batasHp(pref)) + 1) % PILIHAN_BATAS_HP.size
+                        pref.edit().putInt("batas_hp", PILIHAN_BATAS_HP[i]).remove("batas_hp_tgl").apply()
+                        text = label()
+                        if (PILIHAN_BATAS_HP[i] > 0) mintaIzinNotif()
+                        segarkanWidget(this@MainActivity)
+                    }
+                },
+                Button(this@MainActivity).apply {
+                    text = "Izin hitung lama pakai HP"
+                    setOnClickListener {
+                        runCatching { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+                            .onFailure { Toast.makeText(this@MainActivity, "Buka Pengaturan > Akses penggunaan", Toast.LENGTH_LONG).show() }
+                    }
+                },
                 barisBackup,
                 Button(this@MainActivity).apply {
                     text = "Pintasan Performa HP"
@@ -659,6 +677,12 @@ class MainActivity : Activity() {
         if (intent.getBooleanExtra("cek_update", false)) {
             cekUpdateSekarang()
         }
+    }
+
+    // Segarkan widget saat kembali dari layar izin
+    override fun onResume() {
+        super.onResume()
+        segarkanWidget(this)
     }
 
     private fun dialogFilterKutipan() {

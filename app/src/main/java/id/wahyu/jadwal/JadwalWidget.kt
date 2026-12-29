@@ -181,7 +181,8 @@ class JadwalWidget : AppWidgetProvider() {
         )
         val sapa = when (menit / 60) { in 4..10 -> "pagi"; in 11..14 -> "siang"; in 15..17 -> "sore"; else -> "malam" }
         val namaSapa = pref.getString("sapa_nama", "").orEmpty().trim()
-        v.setTextViewText(R.id.salam, if (namaSapa.isNotEmpty()) "Selamat $sapa, $namaSapa" else "Selamat $sapa")
+        val salam = if (namaSapa.isNotEmpty()) "Selamat $sapa, $namaSapa" else "Selamat $sapa"
+        v.setTextViewText(R.id.salam, "$salam\n${teksLamaPakai(context)}")
 
         val kota = kotaAktif(pref)
         val nama = arrayOf("Subuh", "Dhuha", "Dzuhur", "Ashar", "Maghrib", "Isya")
